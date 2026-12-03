@@ -1,0 +1,13 @@
+rules.md
+backup/
+venv/
+.venv/
+bin/
+build/
+dist/
+node_modules/
+scratch/
+__pycache__/
+*.pyc
+temp/
+uploads/

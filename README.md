@@ -3,7 +3,7 @@
 <h1 align="center">Perdanga AllShare</h1>
 
 <p align="center">
-  <b>P2P file sharing platform powered by Flask and Cloudflare Tunnel.</b>
+  <b>Direct chunked file transfer to your local server over HTTPS, powered by Flask and Cloudflare Tunnel.</b>
 </p>
 
 <br/>
@@ -15,39 +15,13 @@
 
 ## Highlights & Features
 
-- **Cloud Tunneling:** Instant public encrypted access via Cloudflare without port forwarding, dynamic DNS, or static IPs.
-- **Multi-Stream Uploads:** Parallel HTTP/2 worker pool saturates available upstream bandwidth.
-- **PIN-Protected Deletion:** Server-enforced PIN verification (`8159`) prevents unauthorized file removal.
-- **Path Traversal Hardening:** Strict canonical path validation restricts operations exclusively to safe directories.
-- **Automated Launcher:** Verifies global DNS propagation, copies URL to clipboard, and opens your browser in one click.
+- **Cloud Tunneling:** Instant public HTTPS access via Cloudflare Tunnel (HTTP/2) with automatic Pinggy SSH fallback if Cloudflare is unavailable.
+- **Multi-File Chunked Uploads:** Parallel 4 MB chunk queue with live speed, ETA, cancel/cleanup, and automatic retries.
+- **PIN-Protected Access:** Server-side PIN gate (`8159` by default) with 7-day session and brute-force rate limiting.
+- **File Management:** In-browser preview (images, video, audio, PDF, text), live search, direct link copy, Unicode/Cyrillic filename support, and `Delete all` confirmation.
+- **Zero-Config Launcher:** Automatically provisions Python, `.venv`, dependencies, and `cloudflared` on Windows after `git clone`.
 
-
-## Technology Stack
-
-- **Core Backend:** Python 3.9+, Flask, Werkzeug WSGI.
-- **Networking & Transport:** Cloudflare Tunnel (`cloudflared`), HTTP/2 transport protocol.
-- **Frontend Architecture:** Vanilla JavaScript (ES6+), Fetch API, Asynchronous XMLHttpRequest with progress monitoring, CSS3 Design Tokens.
-- **Security & Integrity:** Canonical path verification, custom HTTP response security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`), server-side PIN authentication.
-- **Automation & Process Control:** Windows Batch, Python Process Management (`subprocess`, `urllib`, `re`).
-
-
-## Project Structure
-
-```text
-PerdangaAllShare/
-├── templates/
-│   └── index.html           # Minimalist frontend template with drag-and-drop UI
-│
-├── uploads/                 # Local directory for stored public files
-│
-├── temp/                    # Staging buffer for in-flight chunk assemblies
-│
-├── app.py                   # Core Flask server, multi-thread assembler & security routes
-├── run.py                   # Process controller, DNS readiness checker & clipboard handler
-├── start_allshare.bat       # Master one-click startup launcher for Windows
-├── requirements.txt         # Python package dependencies
-└── README.md                # Project documentation
-```
+For the technology stack, project structure, and internal workflow, see [arch.md](arch.md).
 
 ---
 
@@ -56,11 +30,7 @@ PerdangaAllShare/
 ### Prerequisites
 
 1. **Windows 10 / 11 (64-bit)**
-2. **Python 3.9+** (added to system `PATH`)
-3. **Cloudflare Tunnel CLI (`cloudflared`)** installed:
-   ```cmd
-   winget install --id Cloudflare.cloudflared
-   ```
+2. **Internet connection** (Python 3.12, `.venv`, dependencies, and `cloudflared` are provisioned automatically on first launch)
 
 ---
 
@@ -68,16 +38,11 @@ PerdangaAllShare/
 
 1. Clone the repository:
    ```cmd
-   git clone https://github.com/PerdangaSoftware/perdanga-allshare.git
-   cd perdanga-allshare
+   git clone https://github.com/PerdangaSoftware/Perdanga-AllShare.git
+   cd Perdanga-AllShare
    ```
 
-2. Install backend dependencies:
-   ```cmd
-   pip install -r requirements.txt
-   ```
-
-3. Launch the platform:
+2. Launch the platform:
    ```cmd
    start_allshare.bat
    ```

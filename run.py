@@ -186,6 +186,41 @@ def install_cloudflared(base_dir):
     return None
 
 
+def find_ssh():
+    """Locate OpenSSH client binary on Windows."""
+    ssh_bin = shutil.which("ssh")
+    if ssh_bin:
+        return ssh_bin
+    system_root = os.environ.get("SystemRoot", "C:\\Windows")
+    candidate = os.path.join(system_root, "System32", "OpenSSH", "ssh.exe")
+    return candidate if os.path.isfile(candidate) else None
+
+
+def ensure_pinggy_key(base_dir):
+    """Ensure a local SSH key exists for passwordless Pinggy tunnels."""
+    bin_dir = os.path.join(base_dir, "bin")
+    os.makedirs(bin_dir, exist_ok=True)
+    key_path = os.path.join(bin_dir, "pinggy_key")
+    if os.path.isfile(key_path):
+        return key_path
+
+    keygen = shutil.which("ssh-keygen") or os.path.join(
+        os.environ.get("SystemRoot", "C:\\Windows"), "System32", "OpenSSH", "ssh-keygen.exe"
+    )
+    if not os.path.isfile(keygen):
+        return None
+    try:
+        subprocess.run(
+            [keygen, "-t", "ed25519", "-N", "", "-f", key_path, "-q"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=True,
+        )
+        return key_path if os.path.isfile(key_path) else None
+    except Exception:
+        return None
+
+
 def copy_to_clipboard(text):
     """Copy text to Windows clipboard cleanly without failing on restricted sessions."""
     try:
@@ -324,6 +359,7 @@ def run_tunnel(cmd, url_regex, port, ready_marker=None, url_timeout=30.0):
     """
     tunnel = subprocess.Popen(
         cmd,
+        stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
@@ -453,7 +489,27 @@ def main():
             print("[WARN] Could not locate or install 'cloudflared'.")
 
         if not started:
-            print("\n[ERROR] Could not establish Cloudflare Tunnel.")
+            ssh_bin = find_ssh()
+            key_path = ensure_pinggy_key(base_dir) if ssh_bin else None
+            if ssh_bin and key_path:
+                print("\n[2/2] Falling back to Pinggy (HTTPS over SSH, 60-min free session)...")
+                print("Fetching secure tunnel link...")
+                pinggy_cmd = [
+                    ssh_bin, "-p", "443", "-T",
+                    "-i", key_path,
+                    "-o", "IdentitiesOnly=yes",
+                    "-o", "BatchMode=yes",
+                    "-o", "StrictHostKeyChecking=accept-new",
+                    "-o", "ConnectTimeout=15",
+                    "-o", "ServerAliveInterval=30",
+                    "-R", f"0:127.0.0.1:{port}",
+                    "a.pinggy.io",
+                ]
+                pinggy_regex = re.compile(r"https://[a-zA-Z0-9.-]+\.(?:free\.pinggy\.net|a\.pinggy\.link|pinggy\.link)")
+                started = run_tunnel(pinggy_cmd, pinggy_regex, port)
+
+        if not started:
+            print("\n[ERROR] Could not establish any public tunnel.")
             print("        If Cloudflare returned status 429, wait a few minutes and retry.")
             print(f"        Local server is still accessible at http://localhost:{port} while running.")
             return 1

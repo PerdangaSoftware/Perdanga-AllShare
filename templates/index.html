@@ -249,30 +249,218 @@
         .progress-container {
             display: none;
             flex-direction: column;
-            gap: 6px;
+            gap: 8px;
         }
 
-        .progress-bar-bg {
+        progress.upload-progress {
+            appearance: none;
+            border: 0 solid;
             width: 100%;
             height: 6px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 999px;
-            overflow: hidden;
+            border-radius: 1e5px;
+            background: rgba(255, 255, 255, 0.06);
+            overflow: clip;
         }
 
-        .progress-bar-fill {
-            height: 100%;
-            width: 0%;
+        progress.upload-progress::-webkit-progress-bar {
+            background: transparent;
+        }
+
+        progress.upload-progress::-webkit-progress-value {
             background: var(--accent);
-            border-radius: 999px;
-            transition: width 0.15s ease-out;
+            border-radius: 1e5px;
+            transition: inline-size 0.2s ease-out;
+        }
+
+        progress.upload-progress::-moz-progress-bar {
+            background: var(--accent);
+            border-radius: 1e5px;
+            transition: inline-size 0.2s ease-out;
         }
 
         .progress-text {
             display: flex;
             justify-content: space-between;
+            gap: 12px;
             font-size: 0.75rem;
             color: var(--text-secondary);
+        }
+
+        .upload-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .upload-actions .btn-upload {
+            flex: 1;
+        }
+
+        .btn-cancel {
+            display: none;
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-cancel:hover {
+            color: var(--danger);
+            border-color: rgba(239, 68, 68, 0.35);
+            background: var(--danger-bg);
+        }
+
+        .queue-list {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .queue-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 12px;
+            background: var(--surface-hover);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        .queue-item-meta {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            flex-shrink: 0;
+        }
+
+        .queue-item-meta.conflict {
+            color: var(--warning);
+        }
+
+        .search-bar {
+            padding: 12px 24px;
+            border-bottom: 1px solid var(--border);
+            display: none;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 9px 12px;
+            background: #090a0f;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent);
+        }
+
+        dialog:modal {
+            overscroll-behavior: contain;
+            background: var(--surface);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            max-width: min(92vw, 420px);
+            width: 100%;
+            margin: auto;
+        }
+
+        dialog.preview-dialog:modal {
+            max-width: min(94vw, 860px);
+        }
+
+        dialog::backdrop {
+            background: rgba(0, 0, 0, 0.72);
+            overflow: hidden;
+            overscroll-behavior: contain;
+        }
+
+        .dialog-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .dialog-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            word-break: break-word;
+        }
+
+        .dialog-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .dialog-btn {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .dialog-btn.danger {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: #ffffff;
+        }
+
+        .preview-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .preview-body {
+            max-height: 72vh;
+            overflow: auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #090a0f;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .preview-body img,
+        .preview-body video {
+            max-width: 100%;
+            max-height: 66vh;
+            border-radius: 6px;
+        }
+
+        .preview-body iframe {
+            width: 100%;
+            height: 66vh;
+            border: 0;
+        }
+
+        .preview-body pre {
+            width: 100%;
+            margin: 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 0.8rem;
+            color: var(--text-primary);
         }
 
         .btn-upload {
@@ -305,6 +493,30 @@
             align-items: center;
             justify-content: space-between;
             border-bottom: 1px solid var(--border);
+        }
+
+        .card-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-delete-all {
+            display: none;
+            background: transparent;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: var(--danger);
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .btn-delete-all:hover {
+            background: var(--danger-bg);
+            border-color: rgba(239, 68, 68, 0.45);
         }
 
         .card-header h2 {
@@ -471,13 +683,13 @@
                 <form action="/logout" method="post" style="display: inline;">
                     <button type="submit" class="btn-logout" title="Lock access">Lock</button>
                 </form>
-                <div class="badge">Direct Cloud Transfer</div>
+                <div class="badge">Direct Server Transfer</div>
                 <h1>Perdanga AllShare</h1>
-                <p class="subtitle">Fast and secure peer-to-peer file sharing</p>
+                <p class="subtitle">Fast and secure direct file transfer to your server</p>
             </header>
 
             <section class="upload-card">
-                <input type="file" id="fileInput" style="display: none;">
+                <input type="file" id="fileInput" multiple style="display: none;">
 
                 <div class="dropzone" id="dropzone">
                     <div class="upload-icon">
@@ -488,25 +700,12 @@
                         </svg>
                     </div>
                     <div>
-                        <div class="drop-title">Select file or drag & drop here</div>
-                        <div class="drop-hint">Supports any file size</div>
+                        <div class="drop-title">Select files or drag &amp; drop here</div>
+                        <div class="drop-hint">Supports multiple files of any size</div>
                     </div>
                 </div>
 
-                <div class="selected-file-pill" id="filePill">
-                    <div class="selected-file-info">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
-                        </svg>
-                        <span class="selected-file-name" id="fileName">file.txt</span>
-                    </div>
-                    <button type="button" class="clear-btn" id="clearBtn">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <line x1="18" y1="6" x2="6" y2="18"></line>
-                            <line x1="6" y1="6" x2="18" y2="18"></line>
-                        </svg>
-                    </button>
-                </div>
+                <div class="queue-list" id="queueList"></div>
 
                 <div class="conflict-warning" id="conflictWarning">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -514,136 +713,386 @@
                         <line x1="12" y1="8" x2="12" y2="12"></line>
                         <line x1="12" y1="16" x2="12.01" y2="16"></line>
                     </svg>
-                    <span>A file with this name already exists. Please rename the file.</span>
+                    <span>One or more files already exist on server. Remove or rename them to upload.</span>
                 </div>
 
                 <div class="progress-container" id="progressContainer">
-                    <div class="progress-bar-bg">
-                        <div class="progress-bar-fill" id="progressBar"></div>
-                    </div>
+                    <progress class="upload-progress" id="progressBar" max="100" value="0" aria-label="Upload progress"></progress>
                     <div class="progress-text">
-                        <span id="uploadStatus">Uploading...</span>
+                        <span id="uploadStatus" role="status" aria-live="polite">Uploading...</span>
                         <span id="percentText">0%</span>
                     </div>
                 </div>
 
-                <button type="button" class="btn-upload" id="uploadBtn" disabled>
-                    Upload File
-                </button>
+                <div class="upload-actions">
+                    <button type="button" class="btn-upload" id="uploadBtn" disabled>
+                        Upload Files
+                    </button>
+                    <button type="button" class="btn-cancel" id="cancelBtn">
+                        Cancel
+                    </button>
+                </div>
             </section>
 
             <section class="card">
                 <div class="card-header">
                     <h2>Available Files</h2>
-                    <span class="file-count">{{ files|length }} files</span>
-                </div>
-                
-                {% if files %}
-                    <ul class="file-list">
-                        {% for file in files %}
-                            <li class="file-item" id="file-row-{{ loop.index }}">
-                                <div class="file-details">
-                                    <div class="file-icon">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
-                                            <polyline points="14 2 14 8 20 8"></polyline>
-                                        </svg>
-                                    </div>
-                                    <div class="file-text">
-                                        <span class="file-name">{{ file.name }}</span>
-                                        <span class="file-size">{{ file.size }}</span>
-                                    </div>
-                                </div>
-                                <div class="actions">
-                                    <a href="{{ url_for('download_file', filename=file.name) }}" class="action-btn" title="Download">
-                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                            <polyline points="7 10 12 15 17 10"></polyline>
-                                            <line x1="12" y1="15" x2="12" y2="3"></line>
-                                        </svg>
-                                    </a>
-                                    <!-- 1-Click direct delete (no PIN required) -->
-                                    <button type="button" class="action-btn delete" onclick="deleteFile('{{ file.name }}')" title="Delete">
-                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <polyline points="3 6 5 6 21 6"></polyline>
-                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                                        </svg>
-                                    </button>
-                                </div>
-                            </li>
-                        {% endfor %}
-                    </ul>
-                {% else %}
-                    <div class="empty-state">
-                        <span>No files uploaded yet. Be the first to share!</span>
+                    <div class="card-header-actions">
+                        <button type="button" class="btn-delete-all" id="deleteAllBtn">Delete all</button>
+                        <span class="file-count" id="fileCount">{{ files|length }} files</span>
                     </div>
-                {% endif %}
+                </div>
+                <div class="search-bar" id="searchBar">
+                    <input type="search" class="search-input" id="searchInput" placeholder="Filter files..." aria-label="Filter files">
+                </div>
+                <ul class="file-list" id="fileList"></ul>
+                <div class="empty-state" id="emptyState" style="display: none;">
+                    <span>No files uploaded yet. Be the first to share!</span>
+                </div>
             </section>
 
+            <dialog id="deleteDialog" aria-labelledby="deleteDialogTitle">
+                <h1 class="dialog-title" id="deleteDialogTitle">Delete file?</h1>
+                <p class="dialog-desc" id="deleteDialogName"></p>
+                <form method="dialog" class="dialog-actions">
+                    <button class="dialog-btn" value="cancel" autofocus>Cancel</button>
+                    <button class="dialog-btn danger" value="delete">Delete</button>
+                </form>
+            </dialog>
+
+            <dialog id="previewDialog" class="preview-dialog" closedby="any" aria-labelledby="previewDialogTitle">
+                <div class="preview-header">
+                    <h1 class="dialog-title" id="previewDialogTitle" style="margin-bottom: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></h1>
+                    <form method="dialog">
+                        <button class="dialog-btn" value="close" autofocus>Close</button>
+                    </form>
+                </div>
+                <div class="preview-body" id="previewBody"></div>
+            </dialog>
+
             <script>
+                const INITIAL_FILES = {{ files|tojson }};
                 const fileInput = document.getElementById('fileInput');
                 const dropzone = document.getElementById('dropzone');
-                const filePill = document.getElementById('filePill');
-                const fileName = document.getElementById('fileName');
-                const clearBtn = document.getElementById('clearBtn');
+                const queueList = document.getElementById('queueList');
                 const uploadBtn = document.getElementById('uploadBtn');
+                const cancelBtn = document.getElementById('cancelBtn');
                 const conflictWarning = document.getElementById('conflictWarning');
                 const progressContainer = document.getElementById('progressContainer');
                 const progressBar = document.getElementById('progressBar');
                 const percentText = document.getElementById('percentText');
                 const uploadStatus = document.getElementById('uploadStatus');
+                const fileList = document.getElementById('fileList');
+                const fileCount = document.getElementById('fileCount');
+                const deleteAllBtn = document.getElementById('deleteAllBtn');
+                const emptyState = document.getElementById('emptyState');
+                const searchBar = document.getElementById('searchBar');
+                const searchInput = document.getElementById('searchInput');
+                const deleteDialog = document.getElementById('deleteDialog');
+                const deleteDialogName = document.getElementById('deleteDialogName');
+                const previewDialog = document.getElementById('previewDialog');
+                const previewDialogTitle = document.getElementById('previewDialogTitle');
+                const previewBody = document.getElementById('previewBody');
 
-                let selectedFile = null;
+                let selectedFiles = [];
+                let serverFiles = INITIAL_FILES;
+                let isUploading = false;
+                let uploadAborted = false;
+                let activeXhrs = new Set();
+                let currentUploadingName = null;
+                let pendingDeleteName = null;
+                let pendingDeleteAll = false;
 
-                const CHUNK_SIZE = 50 * 1024 * 1024;
-                const CONCURRENCY = 2;
+                const CHUNK_SIZE = 4 * 1024 * 1024;
+                const CONCURRENCY = 4;
+                const MAX_RETRIES = 3;
+                const CHUNK_TIMEOUT_MS = 30000;
+
+                if (!('closedBy' in HTMLDialogElement.prototype)) {
+                    const outside = (e, dialog) => {
+                        const r = dialog.getBoundingClientRect();
+                        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+                    };
+                    for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+                        let pressedOutside = false;
+                        dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e, dialog); });
+                        dialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e, dialog)) dialog.close(); });
+                    }
+                }
 
                 function formatBytes(bytes) {
                     if (bytes === 0) return '0 B';
                     const k = 1024;
-                    const sizes = ['B', 'KB', 'MB', 'GB'];
+                    const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
                     const i = Math.floor(Math.log(bytes) / Math.log(k));
                     return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
                 }
 
-                async function setFile(file) {
-                    if (!file) return;
-                    selectedFile = file;
-                    fileName.textContent = file.name;
-                    filePill.style.display = 'flex';
-                    conflictWarning.style.display = 'none';
+                function formatEta(seconds) {
+                    if (!Number.isFinite(seconds) || seconds < 0) return '';
+                    const s = Math.ceil(seconds);
+                    if (s < 60) return `${s}s left`;
+                    const m = Math.floor(s / 60);
+                    const rem = s % 60;
+                    return `${m}m ${rem}s left`;
+                }
+
+                function renderQueue() {
+                    queueList.innerHTML = '';
+                    if (selectedFiles.length === 0) {
+                        queueList.style.display = 'none';
+                        conflictWarning.style.display = 'none';
+                        uploadBtn.disabled = true;
+                        return;
+                    }
+
+                    queueList.style.display = 'flex';
+                    let hasConflict = false;
+
+                    selectedFiles.forEach((entry, idx) => {
+                        if (entry.conflict) hasConflict = true;
+                        const row = document.createElement('div');
+                        row.className = 'queue-item';
+
+                        const info = document.createElement('div');
+                        info.className = 'selected-file-info';
+                        const nameEl = document.createElement('span');
+                        nameEl.className = 'selected-file-name';
+                        nameEl.textContent = entry.file.name;
+                        const metaEl = document.createElement('span');
+                        metaEl.className = 'queue-item-meta' + (entry.conflict ? ' conflict' : '');
+                        metaEl.textContent = entry.conflict ? 'Exists' : formatBytes(entry.file.size);
+
+                        info.append(nameEl, metaEl);
+
+                        const removeBtn = document.createElement('button');
+                        removeBtn.type = 'button';
+                        removeBtn.className = 'clear-btn';
+                        removeBtn.title = 'Remove';
+                        removeBtn.disabled = isUploading;
+                        removeBtn.textContent = '✕';
+                        removeBtn.addEventListener('click', () => {
+                            selectedFiles.splice(idx, 1);
+                            renderQueue();
+                        });
+
+                        row.append(info, removeBtn);
+                        queueList.appendChild(row);
+                    });
+
+                    conflictWarning.style.display = hasConflict ? 'flex' : 'none';
+                    uploadBtn.disabled = isUploading || hasConflict || selectedFiles.length === 0;
+                }
+
+                async function addFiles(fileListInput) {
+                    if (isUploading) return;
+                    const incoming = Array.from(fileListInput || []);
+                    for (const file of incoming) {
+                        if (selectedFiles.some(item => item.file.name === file.name)) continue;
+                        let conflict = false;
+                        try {
+                            const res = await fetch('/check-file', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ filename: file.name })
+                            });
+                            const data = await res.json();
+                            conflict = Boolean(data.exists);
+                        } catch (err) {}
+                        selectedFiles.push({ file, conflict });
+                    }
+                    fileInput.value = '';
+                    renderQueue();
+                }
+
+                function renderFiles() {
+                    const query = searchInput.value.trim().toLowerCase();
+                    const filtered = query
+                        ? serverFiles.filter(f => f.name.toLowerCase().includes(query))
+                        : serverFiles;
+
+                    fileCount.textContent = `${serverFiles.length} files`;
+                    deleteAllBtn.style.display = serverFiles.length > 1 ? 'inline-flex' : 'none';
+                    searchBar.style.display = serverFiles.length > 3 ? 'block' : 'none';
+                    fileList.innerHTML = '';
+
+                    if (filtered.length === 0) {
+                        emptyState.style.display = 'flex';
+                        emptyState.firstElementChild.textContent = serverFiles.length === 0
+                            ? 'No files uploaded yet. Be the first to share!'
+                            : 'No files match your filter.';
+                        return;
+                    }
+
+                    emptyState.style.display = 'none';
+
+                    for (const file of filtered) {
+                        const li = document.createElement('li');
+                        li.className = 'file-item';
+
+                        const details = document.createElement('div');
+                        details.className = 'file-details';
+                        details.innerHTML = '<div class="file-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div>';
+
+                        const textWrap = document.createElement('div');
+                        textWrap.className = 'file-text';
+                        const nameSpan = document.createElement('span');
+                        nameSpan.className = 'file-name';
+                        nameSpan.textContent = file.name;
+                        const sizeSpan = document.createElement('span');
+                        sizeSpan.className = 'file-size';
+                        sizeSpan.textContent = file.size;
+                        textWrap.append(nameSpan, sizeSpan);
+                        details.appendChild(textWrap);
+
+                        const actions = document.createElement('div');
+                        actions.className = 'actions';
+
+                        if (file.previewType) {
+                            const previewBtn = document.createElement('button');
+                            previewBtn.type = 'button';
+                            previewBtn.className = 'action-btn';
+                            previewBtn.title = 'Preview';
+                            previewBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+                            previewBtn.addEventListener('click', () => openPreview(file));
+                            actions.appendChild(previewBtn);
+                        }
+
+                        const copyBtn = document.createElement('button');
+                        copyBtn.type = 'button';
+                        copyBtn.className = 'action-btn';
+                        copyBtn.title = 'Copy download link';
+                        copyBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+                        copyBtn.addEventListener('click', async () => {
+                            const url = `${window.location.origin}/download/${encodeURIComponent(file.name)}`;
+                            try {
+                                await navigator.clipboard.writeText(url);
+                                copyBtn.style.color = 'var(--accent)';
+                                setTimeout(() => { copyBtn.style.color = ''; }, 1000);
+                            } catch (err) {}
+                        });
+                        actions.appendChild(copyBtn);
+
+                        const downloadLink = document.createElement('a');
+                        downloadLink.href = `/download/${encodeURIComponent(file.name)}`;
+                        downloadLink.className = 'action-btn';
+                        downloadLink.title = 'Download';
+                        downloadLink.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>';
+                        actions.appendChild(downloadLink);
+
+                        const deleteBtn = document.createElement('button');
+                        deleteBtn.type = 'button';
+                        deleteBtn.className = 'action-btn delete';
+                        deleteBtn.title = 'Delete';
+                        deleteBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
+                        deleteBtn.addEventListener('click', () => {
+                            pendingDeleteAll = false;
+                            pendingDeleteName = file.name;
+                            deleteDialogTitle.textContent = 'Delete file?';
+                            deleteDialogName.textContent = file.name;
+                            deleteDialog.showModal();
+                        });
+                        actions.appendChild(deleteBtn);
+
+                        li.append(details, actions);
+                        fileList.appendChild(li);
+                    }
+                }
+
+                async function refreshFiles() {
+                    try {
+                        const res = await fetch('/api/files');
+                        if (!res.ok) return;
+                        const data = await res.json();
+                        serverFiles = data.files || [];
+                        renderFiles();
+                    } catch (err) {}
+                }
+
+                async function openPreview(file) {
+                    previewDialogTitle.textContent = file.name;
+                    previewBody.innerHTML = '';
+                    const inlineUrl = `/download/${encodeURIComponent(file.name)}?inline=1`;
+
+                    if (file.previewType === 'image') {
+                        const img = document.createElement('img');
+                        img.src = inlineUrl;
+                        img.alt = file.name;
+                        previewBody.appendChild(img);
+                    } else if (file.previewType === 'video') {
+                        const video = document.createElement('video');
+                        video.src = inlineUrl;
+                        video.controls = true;
+                        previewBody.appendChild(video);
+                    } else if (file.previewType === 'audio') {
+                        const audio = document.createElement('audio');
+                        audio.src = inlineUrl;
+                        audio.controls = true;
+                        previewBody.appendChild(audio);
+                    } else if (file.previewType === 'pdf') {
+                        const frame = document.createElement('iframe');
+                        frame.src = inlineUrl;
+                        previewBody.appendChild(frame);
+                    } else if (file.previewType === 'text') {
+                        const pre = document.createElement('pre');
+                        pre.textContent = 'Loading...';
+                        previewBody.appendChild(pre);
+                        try {
+                            const res = await fetch(inlineUrl);
+                            const text = await res.text();
+                            pre.textContent = text.slice(0, 200000);
+                        } catch (err) {
+                            pre.textContent = 'Failed to load preview.';
+                        }
+                    }
+
+                    previewDialog.showModal();
+                }
+
+                previewDialog.addEventListener('close', () => {
+                    previewBody.innerHTML = '';
+                    previewDialog.returnValue = '';
+                });
+
+                const deleteDialogTitle = document.getElementById('deleteDialogTitle');
+
+                deleteAllBtn.addEventListener('click', () => {
+                    if (serverFiles.length <= 1) return;
+                    pendingDeleteAll = true;
+                    pendingDeleteName = null;
+                    deleteDialogTitle.textContent = 'Delete all files?';
+                    deleteDialogName.textContent = `All ${serverFiles.length} files will be permanently removed.`;
+                    deleteDialog.showModal();
+                });
+
+                deleteDialog.addEventListener('close', async () => {
+                    const action = deleteDialog.returnValue;
+                    deleteDialog.returnValue = '';
+                    const isDeleteAll = pendingDeleteAll;
+                    const filename = pendingDeleteName;
+                    pendingDeleteAll = false;
+                    pendingDeleteName = null;
+                    if (action !== 'delete' || (!isDeleteAll && !filename)) return;
 
                     try {
-                        const res = await fetch('/check-file', {
+                        const response = await fetch(isDeleteAll ? '/delete-all' : '/delete-file', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ filename: file.name })
+                            body: isDeleteAll ? '{}' : JSON.stringify({ filename })
                         });
-                        const data = await res.json();
-
-                        if (data.exists) {
-                            conflictWarning.style.display = 'flex';
-                            uploadBtn.disabled = true;
-                            return;
+                        if (response.ok) {
+                            await refreshFiles();
+                        } else {
+                            alert(isDeleteAll ? 'Failed to delete all files.' : 'Failed to delete file.');
                         }
-                    } catch (err) {}
-
-                    uploadBtn.disabled = false;
-                }
-
-                function clearSelectedFile() {
-                    selectedFile = null;
-                    fileInput.value = '';
-                    filePill.style.display = 'none';
-                    conflictWarning.style.display = 'none';
-                    uploadBtn.disabled = true;
-                    progressContainer.style.display = 'none';
-                    progressBar.style.width = '0%';
-                }
+                    } catch (err) {
+                        alert('Network error during deletion.');
+                    }
+                });
 
                 dropzone.addEventListener('click', () => fileInput.click());
-                fileInput.addEventListener('change', () => setFile(fileInput.files[0]));
-                clearBtn.addEventListener('click', clearSelectedFile);
+                fileInput.addEventListener('change', () => addFiles(fileInput.files));
+                searchInput.addEventListener('input', renderFiles);
 
                 ['dragenter', 'dragover'].forEach(name => {
                     dropzone.addEventListener(name, (e) => {
@@ -661,12 +1110,16 @@
 
                 dropzone.addEventListener('drop', (e) => {
                     if (e.dataTransfer.files.length > 0) {
-                        setFile(e.dataTransfer.files[0]);
+                        addFiles(e.dataTransfer.files);
                     }
                 });
 
-                function uploadChunkPromise(chunk, index, totalChunks, filename, onProgress) {
+                function uploadChunkOnce(chunk, index, totalChunks, filename, onProgress) {
                     return new Promise((resolve, reject) => {
+                        if (uploadAborted) {
+                            reject(new Error('Upload cancelled'));
+                            return;
+                        }
                         const formData = new FormData();
                         formData.append('file', chunk);
                         formData.append('chunkIndex', index);
@@ -674,15 +1127,18 @@
                         formData.append('filename', filename);
 
                         const xhr = new XMLHttpRequest();
+                        activeXhrs.add(xhr);
                         xhr.open('POST', '/upload-chunk', true);
+                        xhr.timeout = CHUNK_TIMEOUT_MS;
 
                         xhr.upload.onprogress = (e) => {
                             if (e.lengthComputable && onProgress) {
-                                onProgress(e.loaded);
+                                onProgress(Math.min(e.loaded, Math.floor(chunk.size * 0.95)));
                             }
                         };
 
                         xhr.onload = () => {
+                            activeXhrs.delete(xhr);
                             if (xhr.status === 200) {
                                 if (onProgress) onProgress(chunk.size);
                                 resolve();
@@ -693,97 +1149,186 @@
                             }
                         };
 
-                        xhr.onerror = () => reject(new Error('Network error'));
+                        xhr.ontimeout = () => {
+                            activeXhrs.delete(xhr);
+                            reject(new Error('Chunk upload timed out'));
+                        };
+
+                        xhr.onabort = () => {
+                            activeXhrs.delete(xhr);
+                            reject(new Error('Upload cancelled'));
+                        };
+
+                        xhr.onerror = () => {
+                            activeXhrs.delete(xhr);
+                            reject(new Error('Network error'));
+                        };
+
                         xhr.send(formData);
                     });
                 }
 
-                uploadBtn.addEventListener('click', async () => {
-                    if (!selectedFile) return;
-
-                    const totalSize = selectedFile.size;
-                    const totalChunks = Math.ceil(totalSize / CHUNK_SIZE);
-                    uploadBtn.disabled = true;
-                    progressContainer.style.display = 'flex';
-                    uploadStatus.textContent = 'Uploading...';
-
-                    const chunkLoaded = new Array(totalChunks).fill(0);
-
-                    function updateProgressDisplay() {
-                        const currentTotal = chunkLoaded.reduce((a, b) => a + b, 0);
-                        const percent = Math.min(100, Math.round((currentTotal / totalSize) * 100));
-                        progressBar.style.width = percent + '%';
-                        percentText.textContent = `${formatBytes(currentTotal)} / ${formatBytes(totalSize)} (${percent}%)`;
-                    }
-
-                    const queue = [];
-                    for (let i = 0; i < totalChunks; i++) {
-                        const start = i * CHUNK_SIZE;
-                        const end = Math.min(start + CHUNK_SIZE, totalSize);
-                        queue.push({
-                            index: i,
-                            chunk: selectedFile.slice(start, end)
-                        });
-                    }
-
-                    async function worker() {
-                        while (queue.length > 0) {
-                            const task = queue.shift();
-                            await uploadChunkPromise(
-                                task.chunk,
-                                task.index,
-                                totalChunks,
-                                selectedFile.name,
-                                (loaded) => {
-                                    chunkLoaded[task.index] = loaded;
-                                    updateProgressDisplay();
-                                }
-                            );
+                async function uploadChunkWithRetry(chunk, index, totalChunks, filename, onProgress) {
+                    let lastErr;
+                    for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+                        try {
+                            await uploadChunkOnce(chunk, index, totalChunks, filename, onProgress);
+                            return;
+                        } catch (err) {
+                            lastErr = err;
+                            if (uploadAborted || err.message.includes('already exists') || attempt === MAX_RETRIES) {
+                                throw err;
+                            }
+                            if (onProgress) onProgress(0);
+                            await new Promise(r => setTimeout(r, 700 * (attempt + 1)));
                         }
                     }
+                    throw lastErr;
+                }
 
-                    try {
-                        const workers = [];
-                        const activeThreads = Math.min(CONCURRENCY, queue.length);
-                        for (let i = 0; i < activeThreads; i++) {
-                            workers.push(worker());
-                        }
-
-                        await Promise.all(workers);
-
-                        uploadStatus.textContent = 'Assembling file...';
-                        progressBar.style.width = '100%';
-                        percentText.textContent = `${formatBytes(totalSize)} / ${formatBytes(totalSize)} (100%)`;
-
-                        setTimeout(() => {
-                            window.location.reload();
-                        }, 800);
-
-                    } catch (err) {
-                        console.error(err);
-                        uploadStatus.textContent = err.message || 'Upload failed. Try again.';
-                        uploadBtn.disabled = false;
+                cancelBtn.addEventListener('click', async () => {
+                    if (!isUploading) return;
+                    uploadAborted = true;
+                    for (const xhr of activeXhrs) {
+                        xhr.abort();
+                    }
+                    activeXhrs.clear();
+                    if (currentUploadingName) {
+                        fetch('/abort-upload', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ filename: currentUploadingName })
+                        }).catch(() => {});
                     }
                 });
 
-                // 1-Click direct delete (no PIN required)
-                async function deleteFile(filename) {
-                    try {
-                        const response = await fetch('/delete-file', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ filename: filename })
-                        });
+                uploadBtn.addEventListener('click', async () => {
+                    if (selectedFiles.length === 0 || isUploading) return;
 
-                        if (response.ok) {
-                            window.location.reload();
-                        } else {
-                            alert('Failed to delete file.');
+                    isUploading = true;
+                    uploadAborted = false;
+                    uploadBtn.disabled = true;
+                    cancelBtn.style.display = 'inline-block';
+                    progressContainer.style.display = 'flex';
+                    renderQueue();
+
+                    const totalBatchSize = selectedFiles.reduce((acc, item) => acc + item.file.size, 0);
+                    let completedBatchBytes = 0;
+                    let targetBytes = 0;
+                    let displayedBytes = 0;
+                    let activeFileLabel = '';
+                    let rafId = null;
+                    const speedSamples = [];
+
+                    const renderSmoothProgress = () => {
+                        if (!isUploading) return;
+                        const now = performance.now();
+                        displayedBytes += (targetBytes - displayedBytes) * 0.25;
+                        if (Math.abs(targetBytes - displayedBytes) < 1024) {
+                            displayedBytes = targetBytes;
                         }
+
+                        speedSamples.push({ t: now, b: targetBytes });
+                        while (speedSamples.length > 1 && now - speedSamples[0].t > 3000) {
+                            speedSamples.shift();
+                        }
+                        const first = speedSamples[0];
+                        const dt = (now - first.t) / 1000;
+                        const speed = dt > 0.25 ? Math.max(0, (targetBytes - first.b) / dt) : 0;
+
+                        const shown = Math.min(totalBatchSize, Math.round(displayedBytes));
+                        const percent = totalBatchSize > 0
+                            ? Math.min(100, Math.round((shown / totalBatchSize) * 100))
+                            : 100;
+                        progressBar.value = percent;
+
+                        const eta = speed > 0 ? formatEta((totalBatchSize - shown) / speed) : '';
+                        const speedText = speed > 0 ? `${formatBytes(speed)}/s` : '';
+                        const statusParts = [activeFileLabel];
+                        if (speedText) statusParts.push(speedText);
+                        if (eta) statusParts.push(eta);
+
+                        uploadStatus.textContent = statusParts.join(' · ');
+                        percentText.textContent = `${formatBytes(shown)} / ${formatBytes(totalBatchSize)} (${percent}%)`;
+
+                        rafId = requestAnimationFrame(renderSmoothProgress);
+                    };
+
+                    rafId = requestAnimationFrame(renderSmoothProgress);
+
+                    try {
+                        for (let fileIdx = 0; fileIdx < selectedFiles.length; fileIdx++) {
+                            const file = selectedFiles[fileIdx].file;
+                            currentUploadingName = file.name;
+                            activeFileLabel = `Uploading (${fileIdx + 1}/${selectedFiles.length}): ${file.name}`;
+                            const totalSize = file.size;
+                            const totalChunks = Math.max(1, Math.ceil(totalSize / CHUNK_SIZE));
+                            const chunkLoaded = new Array(totalChunks).fill(0);
+
+                            const updateProgressDisplay = () => {
+                                const currentFileBytes = chunkLoaded.reduce((a, b) => a + b, 0);
+                                targetBytes = completedBatchBytes + currentFileBytes;
+                            };
+
+                            updateProgressDisplay();
+
+                            const queue = [];
+                            for (let i = 0; i < totalChunks; i++) {
+                                const start = i * CHUNK_SIZE;
+                                const end = Math.min(start + CHUNK_SIZE, totalSize);
+                                queue.push({ index: i, chunk: file.slice(start, end) });
+                            }
+
+                            const worker = async () => {
+                                while (queue.length > 0) {
+                                    if (uploadAborted) return;
+                                    const task = queue.shift();
+                                    await uploadChunkWithRetry(
+                                        task.chunk,
+                                        task.index,
+                                        totalChunks,
+                                        file.name,
+                                        (loaded) => {
+                                            chunkLoaded[task.index] = loaded;
+                                            updateProgressDisplay();
+                                        }
+                                    );
+                                }
+                            };
+
+                            const workers = [];
+                            const activeThreads = Math.min(CONCURRENCY, queue.length);
+                            for (let i = 0; i < activeThreads; i++) {
+                                workers.push(worker());
+                            }
+                            await Promise.all(workers);
+
+                            completedBatchBytes += totalSize;
+                            await refreshFiles();
+                        }
+
+                        uploadStatus.textContent = 'All uploads completed';
+                        progressBar.value = 100;
+                        percentText.textContent = `${formatBytes(totalBatchSize)} / ${formatBytes(totalBatchSize)} (100%)`;
+                        selectedFiles = [];
+                        renderQueue();
                     } catch (err) {
-                        alert('Network error during deletion.');
+                        uploadStatus.textContent = err.message || 'Upload failed. Try again.';
+                    } finally {
+                        if (rafId !== null) cancelAnimationFrame(rafId);
+                        isUploading = false;
+                        currentUploadingName = null;
+                        cancelBtn.style.display = 'none';
+                        renderQueue();
                     }
-                }
+                });
+
+                renderFiles();
+                setInterval(() => {
+                    if (!isUploading && document.visibilityState === 'visible') {
+                        refreshFiles();
+                    }
+                }, 10000);
             </script>
         {% endif %}
     </div>

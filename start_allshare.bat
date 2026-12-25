@@ -10,7 +10,7 @@ set "UV_BIN="
 set "EXIT_CODE=0"
 
 if exist "%VENV_PY%" (
-    "%VENV_PY%" -c "import sys, ssl, urllib.request; raise SystemExit(0 if sys.version_info >= (3, 9) else 1)" >nul 2>&1
+    "%VENV_PY%" -c "import sys, ssl, urllib.request, logging; raise SystemExit(0 if sys.version_info >= (3, 9) and hasattr(logging, 'Logger') else 1)" >nul 2>&1
     if not errorlevel 1 goto :ensure_pip
     echo [SETUP] Existing .venv is broken or incompatible. Rebuilding...
     rmdir /s /q ".venv" 2>nul
@@ -24,7 +24,7 @@ if defined UV_BIN (
     echo [SETUP] Python not found. Provisioning .venv via uv...
     "%UV_BIN%" venv ".venv" --python 3.12 --seed
     if exist "%VENV_PY%" (
-        "%VENV_PY%" -c "import sys, ssl, urllib.request; raise SystemExit(0 if sys.version_info >= (3, 9) else 1)" >nul 2>&1
+        "%VENV_PY%" -c "import sys, ssl, urllib.request, logging; raise SystemExit(0 if sys.version_info >= (3, 9) and hasattr(logging, 'Logger') else 1)" >nul 2>&1
         if not errorlevel 1 goto :ensure_pip
     )
 )
@@ -69,7 +69,16 @@ if errorlevel 1 (
     echo [SETUP] Retrying venv creation without pip...
     "%BASE_PYTHON%" -m venv --without-pip ".venv"
 )
-"%VENV_PY%" -c "import sys, ssl, urllib.request; raise SystemExit(0 if sys.version_info >= (3, 9) else 1)" >nul 2>&1
+"%VENV_PY%" -c "import sys, ssl, urllib.request, logging; raise SystemExit(0 if sys.version_info >= (3, 9) and hasattr(logging, 'Logger') else 1)" >nul 2>&1
+if errorlevel 1 (
+    call :find_uv
+    if defined UV_BIN (
+        echo [SETUP] Retrying .venv creation via uv...
+        rmdir /s /q ".venv" 2>nul
+        "%UV_BIN%" venv ".venv" --python 3.12 --seed
+    )
+)
+"%VENV_PY%" -c "import sys, ssl, urllib.request, logging; raise SystemExit(0 if sys.version_info >= (3, 9) and hasattr(logging, 'Logger') else 1)" >nul 2>&1
 if errorlevel 1 (
     echo [ERROR] Failed to create a working Python virtual environment.
     goto :fail
@@ -178,7 +187,7 @@ goto :eof
 
 :try_python
 if not exist "%~1" goto :eof
-"%~1" -c "import sys, venv, ssl, urllib.request; raise SystemExit(0 if sys.version_info >= (3, 9) else 1)" >nul 2>&1
+"%~1" -c "import sys, venv, ssl, urllib.request, logging; raise SystemExit(0 if sys.version_info >= (3, 9) and hasattr(logging, 'Logger') else 1)" >nul 2>&1
 if not errorlevel 1 set "BASE_PYTHON=%~1"
 goto :eof
 

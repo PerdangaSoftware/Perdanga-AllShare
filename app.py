@@ -1,9 +1,10 @@
 import os
+import re
 import shutil
 import threading
+import time
 from datetime import timedelta
 from flask import Flask, request, render_template, send_from_directory, jsonify, session, redirect, url_for
-from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
 
@@ -24,6 +25,48 @@ os.makedirs(TEMP_FOLDER, exist_ok=True)
 
 assembly_lock = threading.Lock()
 completed_chunks_map = {}
+login_attempts = {}
+LOGIN_MAX_ATTEMPTS = 5
+LOGIN_WINDOW_SECONDS = 60
+
+PREVIEW_EXTENSIONS = {
+    'image': {'.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.bmp'},
+    'video': {'.mp4', '.webm', '.mov', '.m4v'},
+    'audio': {'.mp3', '.wav', '.ogg', '.m4a', '.flac'},
+    'pdf': {'.pdf'},
+    'text': {'.txt', '.md', '.json', '.log', '.csv', '.xml', '.yml', '.yaml', '.py', '.js', '.css', '.html'},
+}
+
+def sanitize_filename(raw_name):
+    name = os.path.basename(str(raw_name or '').replace('\\', '/'))
+    name = re.sub(r'[\x00-\x1f\x7f<>:"/\\|?*]+', '_', name).strip(' .')
+    if not name or name in ('.', '..'):
+        return ''
+    return name
+
+def get_preview_type(filename):
+    ext = os.path.splitext(filename)[1].lower()
+    for kind, exts in PREVIEW_EXTENSIONS.items():
+        if ext in exts:
+            return kind
+    return None
+
+def cleanup_stale_temp_chunks(max_age_seconds=86400):
+    cutoff = time.time() - max_age_seconds
+    try:
+        for entry in os.listdir(TEMP_FOLDER):
+            if '_part_' not in entry:
+                continue
+            path = os.path.join(TEMP_FOLDER, entry)
+            if os.path.isfile(path) and os.path.getmtime(path) < cutoff:
+                try:
+                    os.remove(path)
+                except OSError:
+                    pass
+    except OSError:
+        pass
+
+cleanup_stale_temp_chunks()
 
 def is_authenticated():
     return session.get('authenticated') is True
@@ -47,33 +90,57 @@ def set_security_headers(response):
     response.headers['Referrer-Policy'] = 'no-referrer'
     return response
 
+def list_uploaded_files():
+    files_info = []
+    if os.path.exists(app.config['UPLOAD_FOLDER']):
+        entries = []
+        for filename in os.listdir(app.config['UPLOAD_FOLDER']):
+            file_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+            if os.path.isfile(file_path):
+                stat = os.stat(file_path)
+                entries.append((stat.st_mtime, filename, stat.st_size))
+        for mtime, filename, size in sorted(entries, key=lambda x: (-x[0], x[1].lower())):
+            files_info.append({
+                'name': filename,
+                'size': get_file_size_formatted(size),
+                'sizeBytes': size,
+                'mtime': int(mtime),
+                'previewType': get_preview_type(filename),
+            })
+    return files_info
+
 @app.route('/', methods=['GET'])
 def index():
     if not is_authenticated():
         return render_template('index.html', authenticated=False, files=[])
+    return render_template('index.html', authenticated=True, files=list_uploaded_files())
 
-    files_info = []
-    if os.path.exists(app.config['UPLOAD_FOLDER']):
-        for filename in sorted(os.listdir(app.config['UPLOAD_FOLDER'])):
-            file_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
-            if os.path.isfile(file_path):
-                size = os.path.getsize(file_path)
-                files_info.append({
-                    'name': filename,
-                    'size': get_file_size_formatted(size)
-                })
-    return render_template('index.html', authenticated=True, files=files_info)
+@app.route('/api/files', methods=['GET'])
+def api_files():
+    if not is_authenticated():
+        return jsonify({'error': 'Unauthorized'}), 401
+    return jsonify({'files': list_uploaded_files()})
 
 @app.route('/login', methods=['POST'])
 def login():
+    client_ip = request.remote_addr or 'unknown'
+    now = time.monotonic()
+    attempts = [t for t in login_attempts.get(client_ip, []) if now - t < LOGIN_WINDOW_SECONDS]
+    if len(attempts) >= LOGIN_MAX_ATTEMPTS:
+        login_attempts[client_ip] = attempts
+        return jsonify({'error': 'Too many attempts. Wait a minute.'}), 429
+
     data = request.get_json(silent=True) or {}
     submitted_pin = str(data.get('pin', '')).strip()
 
     if submitted_pin == ADMIN_PIN:
+        login_attempts.pop(client_ip, None)
         session.permanent = True
         session['authenticated'] = True
         return jsonify({'success': True})
-    
+
+    attempts.append(now)
+    login_attempts[client_ip] = attempts
     return jsonify({'error': 'Invalid PIN'}), 403
 
 @app.route('/logout', methods=['POST'])
@@ -88,15 +155,38 @@ def check_file():
 
     data = request.get_json(silent=True) or {}
     raw_filename = data.get('filename', '')
-    if not raw_filename:
+    filename = sanitize_filename(raw_filename)
+    if not filename:
         return jsonify({'error': 'Filename missing'}), 400
 
-    filename = secure_filename(raw_filename)
     target_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
-
     if os.path.exists(target_path):
         return jsonify({'exists': True, 'filename': filename})
     return jsonify({'exists': False, 'filename': filename})
+
+@app.route('/abort-upload', methods=['POST'])
+def abort_upload():
+    if not is_authenticated():
+        return jsonify({'error': 'Unauthorized'}), 401
+
+    data = request.get_json(silent=True) or {}
+    filename = sanitize_filename(data.get('filename', ''))
+    if not filename:
+        return jsonify({'success': True})
+
+    with assembly_lock:
+        completed_chunks_map.pop(filename, None)
+
+    prefix = f"{filename}_part_"
+    for entry in os.listdir(app.config['TEMP_FOLDER']):
+        if entry.startswith(prefix):
+            part_path = os.path.join(app.config['TEMP_FOLDER'], entry)
+            if is_safe_path(app.config['TEMP_FOLDER'], part_path) and os.path.isfile(part_path):
+                try:
+                    os.remove(part_path)
+                except OSError:
+                    pass
+    return jsonify({'success': True})
 
 @app.route('/upload-chunk', methods=['POST'])
 def upload_chunk():
@@ -105,7 +195,7 @@ def upload_chunk():
 
     file = request.files.get('file')
     raw_filename = request.form.get('filename', '')
-    filename = secure_filename(raw_filename)
+    filename = sanitize_filename(raw_filename)
 
     try:
         chunk_index = int(request.form.get('chunkIndex', -1))
@@ -163,15 +253,15 @@ def download_file(filename):
     if not is_authenticated():
         return "Unauthorized", 401
 
-    safe_name = secure_filename(filename)
+    safe_name = sanitize_filename(filename)
     target_path = os.path.join(app.config['UPLOAD_FOLDER'], safe_name)
 
-    if not is_safe_path(app.config['UPLOAD_FOLDER'], target_path) or not os.path.isfile(target_path):
+    if not safe_name or not is_safe_path(app.config['UPLOAD_FOLDER'], target_path) or not os.path.isfile(target_path):
         return "File not found or access denied", 404
 
-    return send_from_directory(app.config['UPLOAD_FOLDER'], safe_name, as_attachment=True)
+    inline = request.args.get('inline') == '1'
+    return send_from_directory(app.config['UPLOAD_FOLDER'], safe_name, as_attachment=not inline)
 
-# Delete file without PIN requirement (already protected by session)
 @app.route('/delete-file', methods=['POST'])
 def delete_file():
     if not is_authenticated():
@@ -180,15 +270,31 @@ def delete_file():
     data = request.get_json(silent=True) or {}
     raw_filename = data.get('filename', '')
 
-    safe_name = secure_filename(raw_filename)
+    safe_name = sanitize_filename(raw_filename)
     target_path = os.path.join(app.config['UPLOAD_FOLDER'], safe_name)
 
-    if not is_safe_path(app.config['UPLOAD_FOLDER'], target_path) or not os.path.isfile(target_path):
+    if not safe_name or not is_safe_path(app.config['UPLOAD_FOLDER'], target_path) or not os.path.isfile(target_path):
         return jsonify({'error': 'File not found'}), 404
 
     try:
         os.remove(target_path)
         return jsonify({'success': True})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/delete-all', methods=['POST'])
+def delete_all_files():
+    if not is_authenticated():
+        return jsonify({'error': 'Unauthorized'}), 401
+
+    deleted = 0
+    try:
+        for filename in os.listdir(app.config['UPLOAD_FOLDER']):
+            target_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+            if is_safe_path(app.config['UPLOAD_FOLDER'], target_path) and os.path.isfile(target_path):
+                os.remove(target_path)
+                deleted += 1
+        return jsonify({'success': True, 'deleted': deleted})
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 

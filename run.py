@@ -186,18 +186,6 @@ def install_cloudflared(base_dir):
     return None
 
 
-def find_ssh():
-    """Locate OpenSSH client binary on Windows."""
-    ssh_bin = shutil.which("ssh")
-    if ssh_bin:
-        return ssh_bin
-    system_root = os.environ.get("SystemRoot", "C:\\Windows")
-    candidate = os.path.join(system_root, "System32", "OpenSSH", "ssh.exe")
-    if os.path.isfile(candidate):
-        return candidate
-    return None
-
-
 def copy_to_clipboard(text):
     """Copy text to Windows clipboard cleanly without failing on restricted sessions."""
     try:
@@ -249,24 +237,24 @@ def wait_for_backend(port, backend_proc, stderr_lines, timeout=15.0):
     return False, list(stderr_lines)
 
 
-def wait_for_link_ready(url, tunnel_proc=None, max_attempts=14):
+def wait_for_link_ready(url, tunnel_proc=None, max_attempts=4):
     """Poll public URL until DNS propagates and tunnel responds."""
     print("Waiting for global DNS propagation...")
     headers = {"User-Agent": "Mozilla/5.0"}
-    time.sleep(1.5)
+    time.sleep(1.0)
     for attempt in range(max_attempts):
         if tunnel_proc is not None and tunnel_proc.poll() is not None:
             return False
 
         req = urllib.request.Request(url, headers=headers)
         try:
-            with urllib.request.urlopen(req, timeout=3) as resp:
+            with urllib.request.urlopen(req, timeout=1.5) as resp:
                 if resp.status in (200, 302):
                     return True
         except ssl.SSLCertVerificationError:
             try:
                 insecure_ctx = ssl._create_unverified_context()
-                with urllib.request.urlopen(req, timeout=3, context=insecure_ctx) as resp:
+                with urllib.request.urlopen(req, timeout=1.5, context=insecure_ctx) as resp:
                     if resp.status in (200, 302):
                         return True
             except Exception:
@@ -277,22 +265,25 @@ def wait_for_link_ready(url, tunnel_proc=None, max_attempts=14):
         except Exception:
             pass
 
-        if attempt in (2, 6, 10):
+        if attempt in (1, 3):
             subprocess.run(
                 ["ipconfig", "/flushdns"],
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
                 check=False,
             )
-        time.sleep(1.5)
+        time.sleep(1.0)
     return False
 
 
 def announce_live_url(public_url, port, tunnel_proc=None):
     """Wait for DNS readiness, copy public URL to clipboard, and open in browser."""
-    if not wait_for_link_ready(public_url, tunnel_proc=tunnel_proc):
-        print(f"[WARN] Public URL did not become reachable in time: {public_url}")
+    dns_ready = wait_for_link_ready(public_url, tunnel_proc=tunnel_proc)
+    if tunnel_proc is not None and tunnel_proc.poll() is not None:
+        print(f"[WARN] Tunnel exited before becoming reachable: {public_url}")
         return False
+    if not dns_ready:
+        print("[WARN] Local DNS is still propagating, but the tunnel is active.")
 
     copied = copy_to_clipboard(public_url)
     clip_note = " (COPIED TO CLIPBOARD)" if copied else ""
@@ -346,16 +337,23 @@ def run_tunnel(cmd, url_regex, port, ready_marker=None, url_timeout=30.0):
     reader.start()
 
     public_url = None
+    announced = False
+    edge_ready = ready_marker is None
     startup_logs = []
     deadline = time.monotonic() + url_timeout
 
     try:
         while True:
-            timeout = 0.5 if public_url else max(0.1, min(0.5, deadline - time.monotonic()))
+            timeout = 0.5 if announced else max(0.1, min(0.5, deadline - time.monotonic()))
             try:
                 line = line_queue.get(timeout=timeout)
             except queue.Empty:
-                if not public_url and time.monotonic() >= deadline:
+                if not announced and time.monotonic() >= deadline:
+                    if public_url:
+                        if not announce_live_url(public_url, port, tunnel_proc=tunnel):
+                            return False
+                        announced = True
+                        continue
                     print("[WARN] Timed out waiting for tunnel URL.")
                     break
                 if tunnel.poll() is not None and line_queue.empty():
@@ -365,14 +363,16 @@ def run_tunnel(cmd, url_regex, port, ready_marker=None, url_timeout=30.0):
             if line is None:
                 break
 
-            if ready_marker and ready_marker in line:
-                print("[INFO] Tunnel connected successfully to Cloudflare edge.")
-
-            if not public_url:
+            if not announced:
                 startup_logs.append(line)
-                match = url_regex.search(line)
-                if match:
-                    public_url = match.group(0)
+                if not public_url:
+                    match = url_regex.search(line)
+                    if match:
+                        public_url = match.group(0)
+                if ready_marker and ready_marker in line:
+                    print("[INFO] Tunnel connected successfully to Cloudflare edge.")
+                    edge_ready = True
+                if public_url and edge_ready:
                     if not announce_live_url(public_url, port, tunnel_proc=tunnel):
                         if startup_logs:
                             print("Tunnel output:")
@@ -380,6 +380,7 @@ def run_tunnel(cmd, url_regex, port, ready_marker=None, url_timeout=30.0):
                                 if log_line.strip():
                                     print(f"  {log_line}")
                         return False
+                    announced = True
 
         if not public_url and startup_logs:
             print("Tunnel output:")
@@ -452,26 +453,8 @@ def main():
             print("[WARN] Could not locate or install 'cloudflared'.")
 
         if not started:
-            ssh_bin = find_ssh()
-            if ssh_bin:
-                print("\n[2/2] Falling back to localhost.run (SSH tunnel)...")
-                print("Fetching secure tunnel link...")
-                ssh_cmd = [
-                    ssh_bin, "-T",
-                    "-o", "StrictHostKeyChecking=accept-new",
-                    "-o", "PasswordAuthentication=no",
-                    "-o", "KbdInteractiveAuthentication=no",
-                    "-o", "ConnectTimeout=15",
-                    "-o", "ServerAliveInterval=30",
-                    "-R", f"80:127.0.0.1:{port}",
-                    "nokey@localhost.run",
-                ]
-                lhr_regex = re.compile(r"https://(?!admin\.)[a-zA-Z0-9.-]+\.(?:lhr\.life|localhost\.run)")
-                started = run_tunnel(ssh_cmd, lhr_regex, port)
-
-        if not started:
-            print("\n[ERROR] Could not establish any public tunnel.")
-            print("        Check your internet connection or firewall/proxy settings.")
+            print("\n[ERROR] Could not establish Cloudflare Tunnel.")
+            print("        If Cloudflare returned status 429, wait a few minutes and retry.")
             print(f"        Local server is still accessible at http://localhost:{port} while running.")
             return 1
 

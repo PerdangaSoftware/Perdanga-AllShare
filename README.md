@@ -44,9 +44,3 @@ On launch, `start_allshare.bat` automatically:
 | `SECRET_KEY` | built-in | Flask session signing key |
 
 For the technology stack, project structure, and internal workflow, see [arch.md](arch.md).
-
-<br/>
-
-<div align="center">
-  <h2>Perdanga Forever!</h2>
-</div>
